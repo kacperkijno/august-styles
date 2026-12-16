@@ -2628,3 +2628,45 @@
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   }
 })();
+
+/* --- 101. Glowna: sekcja „Beyond the classroom” (#section-a0bde711) pokazuje 3 formy
+   z /consulting i przycisk prowadzi do #offers (16.12.2026). Klik: consult_link_click {from:'/'}. */
+(function () {
+  var p = location.pathname.replace(/\/+$/, '');
+  if (p !== '') return;
+  function wstaw() {
+    var s = document.getElementById('section-a0bde711'); if (!s) return false;
+    var btn = s.querySelector('#button-9fe94888 a, a#button-9fe94888, #button-9fe94888');
+    var a = btn && (btn.tagName === 'A' ? btn : btn.querySelector('a'));
+    if (a && a.getAttribute('href').indexOf('#offers') < 0) {
+      a.setAttribute('href', '/consulting#offers');
+      var span = a.querySelector('span') || a; if (/Inquire about working together/.test(span.textContent)) span.textContent = 'See the three ways to work together';
+      a.addEventListener('click', function () { if (typeof gtag === 'function') gtag('event', 'consult_link_click', { from: '/' }); });
+    }
+    if (s.querySelector('.ak-hoff')) return true;
+    var anchor = s.querySelector('#text-80350be4'); if (!anchor) return false;
+    if (!document.getElementById('ak-hoff-css')) {
+      var st = document.createElement('style'); st.id = 'ak-hoff-css';
+      st.textContent = 'html body #section-a0bde711 ul.ak-hoff{list-style:none!important;margin:22px 0 0!important;padding:0!important;border-top:1px solid rgba(249,247,241,.18)!important;}' +
+        'html body #section-a0bde711 ul.ak-hoff > li.ak-hoff__i{border-bottom:1px solid rgba(249,247,241,.18)!important;padding:0!important;margin:0!important;list-style:none!important;text-align:left;background:none!important;}' +
+        'html body #section-a0bde711 ul.ak-hoff > li.ak-hoff__i::before,html body #section-a0bde711 ul.ak-hoff > li.ak-hoff__i::after{content:none!important;display:none!important;}' +
+        '.ak-hoff a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0;color:#F9F7F1!important;text-decoration:none!important;font-family:"neue-haas-grotesk-display","AKHaas","Helvetica Neue",sans-serif;font-size:15px;line-height:1.4;}' +
+        '.ak-hoff b{font-family:"AKCaslon","Adobe Caslon Pro",Georgia,serif;font-weight:400;font-size:20px;}' +
+        '.ak-hoff span{color:rgba(249,247,241,.66);text-align:right;}' +
+        '.ak-hoff a:hover b{color:#D9A47A;}' +
+        '@media (max-width:600px){.ak-hoff a{flex-direction:column;gap:2px;}.ak-hoff span{text-align:left;}}';
+      document.head.appendChild(st);
+    }
+    var ul = document.createElement('ul'); ul.className = 'ak-hoff';
+    [['Pitch Review', 'Your deck, before the meeting'], ['Decision Session', 'One real decision, one session'], ['Advisory Engagement', 'A sparring partner over months']].forEach(function (o) {
+      var li = document.createElement('li'); li.className = 'ak-hoff__i';
+      li.innerHTML = '<a href="/consulting#offers"><b>' + o[0] + '</b><span>' + o[1] + '</span></a>';
+      li.querySelector('a').addEventListener('click', function () { if (typeof gtag === 'function') gtag('event', 'consult_link_click', { from: '/', offer: o[0] }); });
+      ul.appendChild(li);
+    });
+    anchor.parentNode.insertBefore(ul, anchor.nextSibling);
+    return true;
+  }
+  var n = 0;
+  (function proba() { wstaw(); if (n++ < 50) setTimeout(proba, 400); })();
+})();
