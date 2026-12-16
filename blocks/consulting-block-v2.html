@@ -219,11 +219,11 @@
     a.addEventListener('click',function(){
       var name=a.getAttribute('data-offer');
       try{
-        var docs=[document];
-        root.querySelectorAll('#form-container-1 iframe').forEach(function(f){try{if(f.contentDocument)docs.push(f.contentDocument);}catch(e){}});
-        docs.forEach(function(d){
-          var f=d.querySelector('#form-container-1 input[name*="subject" i], input[name*="subject" i], input[placeholder*="Subject" i]');
-          if(f&&!f.value){f.value=name;f.dispatchEvent(new Event('input',{bubbles:true}));}
+        root.querySelectorAll('#form-container-1 iframe').forEach(function(fr){
+          var d=fr.contentDocument, w=fr.contentWindow; if(!d||!w)return;
+          var f=d.querySelector('input[name*="subject" i]'); if(!f||f.value)return;
+          w.Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(f,name);
+          f.dispatchEvent(new w.Event('input',{bubbles:true}));
         });
       }catch(e){}
       if(typeof gtag==='function'){gtag('event','consult_offer_click',{offer:name});}
