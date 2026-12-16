@@ -2531,22 +2531,16 @@
   else start();
 })();
 
-/* --- 99. Konwersje GA4 po adresie strony podziekowan (16.12.2026) ---
-   Regula „Create event” w panelu GA4 liczyla tylko /webinar-confirmed
-   (1 zapis w 90 dni przy 11 wejsciach na inne strony podziekowan).
-   Tu wysylamy generate_lead / purchase wprost, raz na sesje i strone.
-   /webinar-confirmed pomijamy, bo regula w panelu dla niego dziala. */
+/* --- 99. Konwersje GA4 dla stron spoza reguly w panelu (16.12.2026) ---
+   Reguly „Create event” w panelu GA4 (24.09) obejmuja /thanks,
+   /thanks-2892c7f5, /cc-playbook-thanks, /webinar-confirmed (generate_lead)
+   oraz /cc-thanks i /pitching-confirmation (purchase). Strony dodane pozniej
+   nie byly w regule, wiec wysylamy dla nich zdarzenie tutaj, raz na sesje.
+   Nie dopisywac stron z reguly panelu, bo zdarzenie policzy sie podwojnie. */
 (function () {
   var p = location.pathname.replace(/\/+$/, '').toLowerCase();
-  var LEAD = {
-    '/thanks': 'pitch_blueprint',
-    '/thanks-2892c7f5': 'pitch_clarity_test',
-    '/cc-playbook-thanks': 'cc_playbook',
-    '/before-the-canvas-thanks': 'before_the_canvas'
-  };
+  var LEAD = { '/before-the-canvas-thanks': 'before_the_canvas' };
   var BUY = {
-    '/pitching-confirmation': ['course_pitching', 'How to Pitch', 49, 'EUR'],
-    '/cc-thanks': ['course_cc', 'Cross-Cultural Communication', 44.9, 'EUR'],
     '/bmc-thanks': ['course_bmc', 'Business Model Canvas Part 1', 49, 'EUR'],
     '/pitching-decoded-thank-you': ['book_no', 'Pitching Decoded (NO)', 449, 'NOK'],
     '/pitching-decoded-thank-you-eu': ['book_eu', 'Pitching Decoded (EU)', 54.99, 'EUR']
