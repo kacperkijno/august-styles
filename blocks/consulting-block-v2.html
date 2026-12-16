@@ -23,13 +23,15 @@
   </div>
 </header>
 
-<!-- ===== PROOF STRIP ===== -->
-<section class="akc-proof" aria-label="Experience">
-  <div class="akc-wrap akc-proof__grid">
-    <div class="akc-proof__item"><b>40 years</b><span>executive and board experience</span></div>
-    <div class="akc-proof__item"><b>200+</b><span>founders and leaders advised</span></div>
-    <div class="akc-proof__item"><b>30+</b><span>companies and institutions in Norway</span></div>
-    <div class="akc-proof__item"><b>BI &middot; UiA</b><span>lecturer in entrepreneurship</span></div>
+<!-- ===== STATS BAND (same pattern as /about .akb-stats) ===== -->
+<section class="akc-stats" aria-label="Experience">
+  <div class="akc-wrap">
+    <div class="akc-stats__grid">
+      <div class="akc-stat"><p class="akc-stat__num"><span class="akc-stat__count">40</span></p><p class="akc-stat__label">years of executive &amp; board experience</p></div>
+      <div class="akc-stat"><p class="akc-stat__num"><span class="akc-stat__count">30</span><em>+</em></p><p class="akc-stat__label">companies &amp; institutions engaged</p></div>
+      <div class="akc-stat"><p class="akc-stat__num"><span class="akc-stat__count">200</span><em>+</em></p><p class="akc-stat__label">founders &amp; leaders advised</p></div>
+      <div class="akc-stat"><p class="akc-stat__num"><span class="akc-stat__count">4.9</span></p><p class="akc-stat__label">average participant rating (out of 5)</p></div>
+    </div>
   </div>
 </section>
 
@@ -143,11 +145,11 @@
     <div class="akc-quotes">
       <figure class="akc-quote" data-rv>
         <blockquote>&ldquo;August&rsquo;s sessions are calm, structured, and immediately practical. I left with clearer thinking and tools I could use the same day.&rdquo;</blockquote>
-        <figcaption><b>Greta N.</b><span>Interior designer</span></figcaption>
+        <figcaption><img src="https://d1yei2z3i6k35z.cloudfront.net/16369512/6a0c41113d4644.29462434_C45D5D7C-DED7-4089-8039-040BB51F1FC7.PNG" alt="Greta N." width="48" height="48" loading="lazy"/><span class="akc-quote__who"><b>Greta N.</b><span>Interior designer</span></span></figcaption>
       </figure>
       <figure class="akc-quote" data-rv>
         <blockquote>&ldquo;August connects theory to practice with concrete examples and smart questions that spark reflection. His sessions consistently make complex topics feel more accessible and actionable.&rdquo;</blockquote>
-        <figcaption><b>Preethy M. J.</b><span>Norstellar</span></figcaption>
+        <figcaption><img src="https://d1yei2z3i6k35z.cloudfront.net/16369512/6a0c42b950fb10.38796111_1772914831569.jpeg" alt="Preethy M. J." width="48" height="48" loading="lazy"/><span class="akc-quote__who"><b>Preethy M. J.</b><span>Norstellar</span></span></figcaption>
       </figure>
     </div>
   </div>
@@ -230,6 +232,20 @@
     });
   });
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* stats band counts up once in view (like /about); final text stays 1:1 */
+  var counts=[].slice.call(root.querySelectorAll('.akc-stat__count'));
+  function countUp(el){
+    if(el.getAttribute('data-done'))return; el.setAttribute('data-done','1');
+    var txt=el.textContent.trim(), target=parseFloat(txt), dec=(txt.split('.')[1]||'').length, t0=null;
+    if(reduce||!isFinite(target))return;
+    function f(t){if(t0===null)t0=t;var p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);
+      el.textContent=p<1?(target*e).toFixed(dec):txt; if(p<1)requestAnimationFrame(f);}
+    el.textContent=(0).toFixed(dec); requestAnimationFrame(f);
+  }
+  if(window.IntersectionObserver){
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){countUp(x.target);io.unobserve(x.target);}});},{threshold:.6});
+    counts.forEach(function(c){io.observe(c);});
+  }
   if(reduce)return;
   root.classList.add('ak-anim');
   var items=[].slice.call(root.querySelectorAll('[data-rv]'));
