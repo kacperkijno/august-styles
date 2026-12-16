@@ -2561,3 +2561,70 @@
     });
   }
 })();
+
+/* --- 100. Sekcja „Work with August” -> /consulting na stronach kursow i ksiazki (16.12.2026) ---
+   Wstawiana przed „August's Brief” (#section-94fa8b77), a na /cc-thanks i /bmc-thanks
+   (jedna sekcja, bez stopki) na koncu tresci. Tekst dopasowany do kursu.
+   Klik liczony w GA4 jako consult_link_click {from}. Zrodlo prawdy: ten blok. */
+(function () {
+  var p = location.pathname.replace(/\/+$/, '').toLowerCase();
+  var PITCH = { h: 'A pitch coming up? <em>Get a second pair of eyes.</em>', t: 'Send your deck or a recording and go through it with August, slide by slide, before the meeting that matters.', b: 'See the Pitch Review' };
+  var BOOK = { h: 'The book gives you the method. <em>A Pitch Review applies it to your deck.</em>', t: 'Send your deck or a recording and go through it with August, slide by slide, before the meeting that matters.', b: 'See the Pitch Review' };
+  var CC = { h: 'Going abroad? <em>Talk it through first.</em>', t: 'A new market, a foreign partner or a negotiation across cultures. One focused session with August before you commit.', b: 'See consulting options' };
+  var BMC = { h: 'A business model decision on the table? <em>Test it first.</em>', t: 'Growth, structure or priorities. Get an experienced outside view on one real decision, in one session.', b: 'See consulting options' };
+  var MAP = {
+    '/pitching-home': PITCH, '/pitching-confirmation': PITCH,
+    '/pitching-decoded': BOOK, '/pitching-decoded-thank-you': BOOK, '/pitching-decoded-thank-you-eu': BOOK,
+    '/cultural-communication': CC, '/cc-thanks': CC,
+    '/business-model-canvas': BMC, '/bmc-thanks': BMC
+  };
+  var c = MAP[p]; if (!c) return;
+
+  function css() {
+    if (document.getElementById('ak-ccta-css')) return;
+    var s = document.createElement('style'); s.id = 'ak-ccta-css';
+    s.textContent =
+      '.ak-ccta{background:#1A3C2F;color:#F9F7F1;padding:clamp(64px,9vw,104px) clamp(20px,4vw,40px);text-align:center;}' +
+      '.ak-ccta__in{max-width:720px;margin:0 auto;}' +
+      '.ak-ccta__eb{font-family:"neue-haas-grotesk-display","AKHaas","Helvetica Neue",sans-serif;font-weight:500;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#D9A47A;margin:0 0 18px;}' +
+      '.ak-ccta__h{font-family:"AKCaslon","Adobe Caslon Pro",Georgia,serif;font-weight:400;font-size:clamp(30px,3.8vw,44px);line-height:1.1;color:#F9F7F1;margin:0 0 18px;text-wrap:balance;}' +
+      '.ak-ccta__h em{font-style:italic;color:#D9A47A;}' +
+      '.ak-ccta__t{font-family:"neue-haas-grotesk-display","AKHaas","Helvetica Neue",sans-serif;font-size:17px;line-height:1.6;color:rgba(249,247,241,.8);margin:0 auto 30px;max-width:56ch;}' +
+      '.ak-ccta__btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border-radius:4px;background:#B46A3C;color:#F9F7F1!important;font-family:"neue-haas-grotesk-display","AKHaas","Helvetica Neue",sans-serif;font-size:14px;letter-spacing:.04em;text-decoration:none!important;transition:background 180ms cubic-bezier(.2,.6,.2,1),transform 220ms cubic-bezier(.2,.6,.2,1);}' +
+      '.ak-ccta__btn:hover{background:#9A5832;transform:translateY(-2px);}' +
+      '.ak-ccta__btn span{transition:transform 220ms cubic-bezier(.2,.6,.2,1);}.ak-ccta__btn:hover span{transform:translateX(3px);}' +
+      '.ak-ccta__sub{display:block;margin-top:16px;font-size:13px;color:rgba(249,247,241,.6);font-family:"neue-haas-grotesk-display","AKHaas","Helvetica Neue",sans-serif;}';
+    document.head.appendChild(s);
+  }
+
+  function wstaw() {
+    if (document.querySelector('.ak-ccta')) return true;
+    var brief = document.getElementById('section-94fa8b77');
+    var anchor = brief || (function () {
+      var secs = [].slice.call(document.querySelectorAll('[id^="section-"]')).filter(function (s) { return !s.parentElement.closest('[id^="section-"]'); });
+      return secs.length ? secs[secs.length - 1] : null;
+    })();
+    if (!anchor) return false;
+    css();
+    var sec = document.createElement('section');
+    sec.className = 'ak-ccta'; sec.setAttribute('aria-label', 'Work with August');
+    sec.innerHTML = '<div class="ak-ccta__in"><p class="ak-ccta__eb">Work with August</p><h2 class="ak-ccta__h">' + c.h + '</h2><p class="ak-ccta__t">' + c.t + '</p>' +
+      '<a class="ak-ccta__btn" href="/consulting#offers">' + c.b + ' <span aria-hidden="true">&rarr;</span></a>' +
+      '<span class="ak-ccta__sub">One-to-one with August Kjerland. Fixed price, agreed before we start.</span></div>';
+    if (brief) anchor.parentNode.insertBefore(sec, anchor);
+    else anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+    sec.querySelector('a').addEventListener('click', function () {
+      if (typeof gtag === 'function') gtag('event', 'consult_link_click', { from: p });
+    });
+    return true;
+  }
+  /* systeme po hydratacji potrafi przerysowac strone i zgubic wstawiona sekcje:
+     sprawdzamy co 400 ms przez 20 s i wstawiamy ponownie, jesli jej nie ma */
+  var n = 0;
+  (function proba() { wstaw(); if (n++ < 50) setTimeout(proba, 400); })();
+  if (window.MutationObserver) {
+    var mo = new MutationObserver(function () { if (!document.querySelector('.ak-ccta')) wstaw(); });
+    var start = function () { mo.observe(document.body, { childList: true, subtree: true }); setTimeout(function () { mo.disconnect(); }, 30000); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  }
+})();
