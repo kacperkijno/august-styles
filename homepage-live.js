@@ -2530,3 +2530,40 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/* --- 99. Konwersje GA4 po adresie strony podziekowan (16.12.2026) ---
+   Regula „Create event” w panelu GA4 liczyla tylko /webinar-confirmed
+   (1 zapis w 90 dni przy 11 wejsciach na inne strony podziekowan).
+   Tu wysylamy generate_lead / purchase wprost, raz na sesje i strone.
+   /webinar-confirmed pomijamy, bo regula w panelu dla niego dziala. */
+(function () {
+  var p = location.pathname.replace(/\/+$/, '').toLowerCase();
+  var LEAD = {
+    '/thanks': 'pitch_blueprint',
+    '/thanks-2892c7f5': 'pitch_clarity_test',
+    '/cc-playbook-thanks': 'cc_playbook',
+    '/before-the-canvas-thanks': 'before_the_canvas'
+  };
+  var BUY = {
+    '/pitching-confirmation': ['course_pitching', 'How to Pitch', 49, 'EUR'],
+    '/cc-thanks': ['course_cc', 'Cross-Cultural Communication', 44.9, 'EUR'],
+    '/bmc-thanks': ['course_bmc', 'Business Model Canvas Part 1', 49, 'EUR'],
+    '/pitching-decoded-thank-you': ['book_no', 'Pitching Decoded (NO)', 449, 'NOK'],
+    '/pitching-decoded-thank-you-eu': ['book_eu', 'Pitching Decoded (EU)', 54.99, 'EUR']
+  };
+  if (!LEAD[p] && !BUY[p]) return;
+  var key = 'ak_conv' + p;
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+  window.dataLayer = window.dataLayer || [];
+  var gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  if (LEAD[p]) {
+    gtag('event', 'generate_lead', { lead_source: LEAD[p] });
+  } else {
+    var b = BUY[p];
+    gtag('event', 'purchase', {
+      transaction_id: b[0] + '_' + Date.now(),
+      value: b[2], currency: b[3],
+      items: [{ item_id: b[0], item_name: b[1], price: b[2], quantity: 1 }]
+    });
+  }
+})();
